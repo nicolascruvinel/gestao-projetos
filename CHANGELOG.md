@@ -18,6 +18,7 @@ Todas as alterações relevantes na documentação e, futuramente, no produto de
 - Interface de API passa a tratar respostas de infraestrutura não JSON sem expor erro de parse ao usuário.
 - Migrada a arquitetura de deploy da alfa de Pages Functions para Cloudflare Worker com Static Assets, preservando API, D1 e os contratos HTTP.
 - Ajustada a derivação PBKDF2 para o limite de 100.000 iterações suportado pelo runtime Cloudflare Workers.
+- Registrada a implementacao da fundacao da V0 no Worker, mantendo os itens pendentes de teste e aprovacao pelo usuario.
 
 ## 0.1.0 — 2026-11-30
 - Preparada a primeira consolidação documental para transferência ao Codex.

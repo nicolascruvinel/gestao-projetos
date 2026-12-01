@@ -29,6 +29,17 @@ Ainda precisam ser definidos antes da implementacao:
 - Quais perfis e permissoes serao exercitados.
 - Criterios de aceite, dados de teste e duracao da avaliacao.
 
+## 3.1 Implementado, aguardando teste e aprovacao
+
+- Frontend React publicado como Static Assets em Cloudflare Worker.
+- API de login, sessao e troca obrigatoria de senha no primeiro acesso.
+- Bootstrap unico da conta Master por secrets de runtime.
+- Cadastro e consulta de usuarios.
+- Cadastro e consulta de projetos, com gerente inicial opcional.
+- Banco D1 com migracao de usuarios, perfis, projetos, associacoes, sessoes e auditoria append-only.
+
+Esses itens estao implementados, mas ainda nao estao classificados como testados e aprovados.
+
 ## 4. Condicao de saida
 
 Os resultados da alfa devem orientar a definicao do MVP e, entao, o formato das planilhas XLSX para importacao.
