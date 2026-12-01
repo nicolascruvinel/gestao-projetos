@@ -19,8 +19,10 @@ export interface Project {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, { ...init, headers: { 'Content-Type': 'application/json', ...init?.headers } })
-  const data = await response.json() as T & { error?: string }
-  if (!response.ok) throw new Error(data.error ?? 'Nao foi possivel concluir a operacao.')
+  const isJson = response.headers.get('content-type')?.includes('application/json')
+  const data = isJson ? await response.json() as T & { error?: string } : null
+  if (!response.ok) throw new Error(data?.error ?? 'O servidor nao respondeu corretamente. Verifique a configuracao do ambiente.')
+  if (!data) throw new Error('O servidor retornou uma resposta inesperada.')
   return data
 }
 

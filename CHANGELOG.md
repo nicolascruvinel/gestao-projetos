@@ -15,6 +15,7 @@ Todas as alterações relevantes na documentação e, futuramente, no produto de
 - Definidos campos de usuário, perfil Master inicial, identificador manual de projeto, múltiplos fiscais por contrato e tarefas temáticas para gerente temático.
 - Adicionado guia de deploy de testes com integração GitHub, Cloudflare Pages e D1, sem armazenamento de segredos no repositório.
 - Removida a conta Master da migração versionada; o primeiro Master passa a ser criado uma única vez por secrets de ambiente.
+- Interface de API passa a tratar respostas de infraestrutura não JSON sem expor erro de parse ao usuário.
 
 ## 0.1.0 — 2026-11-30
 - Preparada a primeira consolidação documental para transferência ao Codex.
