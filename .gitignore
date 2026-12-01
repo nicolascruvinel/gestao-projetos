@@ -1,0 +1,26 @@
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+*.local
+.wrangler/
+
+# Dependências e builds (quando a implementação começar)
+node_modules/
+dist/
+build/
+coverage/
+.venv/
+venv/
+__pycache__/
+
+# IDE e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs e temporários
+*.log
+.tmp/
+temp/

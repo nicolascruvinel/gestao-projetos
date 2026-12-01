@@ -1,0 +1,25 @@
+{
+  "name": "gestao-de-projetos",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:pages": "npm run build && wrangler pages dev dist --d1 DB",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --pretty false",
+    "db:migrate:local": "wrangler d1 execute gestao-projetos --local --file=migrations/0001_identity_projects.sql"
+  },
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^5.0.2",
+    "typescript": "^5.8.3",
+    "vite": "^7.1.3",
+    "wrangler": "^4.38.0"
+  }
+}

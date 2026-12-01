@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gestao-projetos",
+  "compatibility_date": "2026-11-30",
+  "pages_build_output_dir": "./dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gestao-projetos",
+      "database_id": "3bfe35f4-7dc0-43bb-870b-6c1a65188990",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
