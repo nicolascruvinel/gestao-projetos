@@ -36,7 +36,7 @@ Os tipos de perfil devem ser configuráveis/extensíveis, permitindo criar novos
 - No futuro poderá existir auditor com escopo limitado; não implementar essa variação sem especificação.
 
 ## 3.1 Credencial inicial da alfa
-Na instalação local da alfa, a conta inicial será `admin` com a senha inicial `admin` e perfil Master. O primeiro acesso exige alteração de senha.
+Na instalação local da alfa, a conta inicial será `admin` com a senha inicial `admin` e perfil Master. O primeiro acesso exige alteração de senha com confirmação da nova senha.
 
 Essa credencial não pode ser usada em ambiente publicado ou acessível pela internet. Para qualquer preview no Cloudflare, a credencial inicial deve ser substituída por valor seguro e não versionado.
 
