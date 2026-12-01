@@ -49,7 +49,7 @@ Este arquivo concentra decisões que ainda precisam ser tomadas. Atualizar quand
 - Projeto tem nome e identificador único; tarefas usam o padrão IDENTIFICADOR-xxx, sem zeros à esquerda.
 - Administrador cria o projeto-base e pode associar o gerente inicial; edição operacional posterior é de gerente e gerente adjunto associados.
 - A alfa testa a gestão de projetos com visão de gargalos e próximas etapas, e avança ao MVP após os testes realizados pelo usuário.
-- A implementação inicial usa React, TypeScript e Vite no frontend, Cloudflare Pages Functions na API e Cloudflare D1 no banco.
+- A implementação inicial usa React, TypeScript e Vite no frontend, Cloudflare Worker com Static Assets na API e Cloudflare D1 no banco.
 - Projeto pode nascer sem gerente, mas tarefas gerais exigem gerente associado.
 - Fiscal e colaborador visualizam todo o projeto, mas alteram apenas tarefas de fiscalização de seus contratos ou acordos associados, identificadas por tag.
 - Master é perfil temporário com todas as permissões para teste de fluxo básico; será encerrado antes dos testes de múltiplos atores.

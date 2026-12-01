@@ -16,6 +16,8 @@ Todas as alterações relevantes na documentação e, futuramente, no produto de
 - Adicionado guia de deploy de testes com integração GitHub, Cloudflare Pages e D1, sem armazenamento de segredos no repositório.
 - Removida a conta Master da migração versionada; o primeiro Master passa a ser criado uma única vez por secrets de ambiente.
 - Interface de API passa a tratar respostas de infraestrutura não JSON sem expor erro de parse ao usuário.
+- Migrada a arquitetura de deploy da alfa de Pages Functions para Cloudflare Worker com Static Assets, preservando API, D1 e os contratos HTTP.
+- Ajustada a derivação PBKDF2 para o limite de 100.000 iterações suportado pelo runtime Cloudflare Workers.
 
 ## 0.1.0 — 2026-11-30
 - Preparada a primeira consolidação documental para transferência ao Codex.

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:pages": "npm run build && wrangler pages dev dist --d1 DB",
+    "dev:worker": "npm run build && wrangler dev",
+    "deploy:worker": "npm run build && wrangler deploy",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --pretty false",
     "db:migrate:local": "wrangler d1 execute gestao-projetos --local --file=migrations/0001_identity_projects.sql"

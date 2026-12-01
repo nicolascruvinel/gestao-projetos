@@ -2,9 +2,9 @@
 
 ## 1. Estado
 **Confirmado:** princípios de modularidade, extensibilidade, separação conceitual das entidades e arquitetura de monólito modular.
-**Confirmado para a alfa e apresentação à COPAC:** hospedagem e API no ambiente Cloudflare, com Cloudflare D1 como banco persistente.
+**Confirmado para a alfa e apresentação à COPAC:** hospedagem e API em Cloudflare Worker com Static Assets, com Cloudflare D1 como banco persistente.
 **Confirmado como caminho institucional futuro:** hospedagem em servidor local ligado à intranet da FAB, API em FastAPI e banco SQL relacional estável e confiável.
-**Confirmado para a implementação inicial:** frontend em React, TypeScript e Vite; API em Cloudflare Pages Functions; banco Cloudflare D1.
+**Confirmado para a implementação inicial:** frontend em React, TypeScript e Vite; API em Cloudflare Worker com Static Assets; banco Cloudflare D1.
 **Pendente de validação:** stack concreta do frontend, banco SQL institucional, modelo físico de dados, ambientes e detalhes de implantação.
 
 ## 2. Princípios confirmados

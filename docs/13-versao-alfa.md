@@ -9,7 +9,7 @@ A versao alfa sera usada para testar o programa antes da definicao final do form
 - A alfa nao tera importacao de planilhas XLSX.
 - A importacao de Excel pertence ao MVP, apos os testes da alfa.
 - Nenhum arquivo documental sera armazenado na alfa.
-- A alfa utiliza a arquitetura inicial aprovada: monolito modular no ambiente Cloudflare, com D1 como banco persistente.
+- A alfa utiliza a arquitetura inicial aprovada: monolito modular em Cloudflare Worker com Static Assets, com D1 como banco persistente.
 - O objetivo da alfa é testar o gerenciamento de projetos, centralizando controles de execução para revelar gargalos e próximas etapas com agilidade.
 - A alfa inclui login local, gestão de usuários e associações, projetos, tarefas manuais, subtarefas, Kanban, backlog, encerramento/reabertura e auditoria dos módulos incluídos.
 - A aprovação para avanço ao MVP será realizada pelo usuário a partir dos testes executados durante a alfa.

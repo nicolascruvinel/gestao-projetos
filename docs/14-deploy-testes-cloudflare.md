@@ -1,4 +1,4 @@
-# 14 - Deploy de testes no Cloudflare
+# 14 - Deploy de testes no Cloudflare Workers
 
 ## 1. Regra de seguranca
 
@@ -14,13 +14,13 @@ Documentar somente o nome de cada segredo e onde ele deve ser configurado.
 
 ## 2. Estrategia aprovada para testes
 
-Usar a integracao nativa GitHub para Cloudflare Pages:
+Usar a integracao nativa GitHub para Cloudflare Workers Builds:
 
 1. O repositorio GitHub e conectado ao projeto Cloudflare Pages.
 2. Cada push em branch de teste gera um deploy de preview.
 3. A branch `main` sera a branch de producao quando houver aprovacao para isso.
-4. Cloudflare Pages executa o build e hospeda o frontend e as Pages Functions.
-5. As Pages Functions acessam o Cloudflare D1 pelo binding `DB`.
+4. Cloudflare Workers Builds executa o build e publica o Worker com Static Assets.
+5. O Worker acessa o Cloudflare D1 pelo binding `DB`.
 
 Essa integracao nao exige token Cloudflare armazenado no GitHub. A autorizacao ocorre entre a conta GitHub e a conta Cloudflare no momento da conexao.
 
@@ -34,14 +34,15 @@ Essa integracao nao exige token Cloudflare armazenado no GitHub. A autorizacao o
 - Guardar o `database_id` apenas na configuracao da Cloudflare ou em segredo de automacao, nunca em documento com credenciais.
 - Criar o binding D1 com nome exato `DB` para os ambientes Preview e Production do projeto Pages.
 
-### Projeto Pages
+### Worker
 
-- Nome sugerido: `gestao-projetos`.
+- Nome configurado: `gestao-projetos`.
 - Conectar ao repositorio GitHub deste projeto.
 - Framework: Vite/React.
 - Comando de build: `npm run build`.
 - Diretorio de saida: `dist`.
-- Diretorio de Functions: `functions` no repositorio.
+- Ponto de entrada do Worker: `worker/index.ts`.
+- Static Assets: diretorio `dist`.
 - Branch de preview sugerida: `develop`.
 - Branch de producao futura: `main`.
 
@@ -57,7 +58,7 @@ A conta Master inicial e apenas para ambiente local. Em preview ou producao:
 - exigir troca de senha no primeiro acesso;
 - remover ou encerrar o perfil Master antes de testes com multiplos usuarios.
 
-Criar como secrets de ambiente no Cloudflare Pages, para Preview e Production:
+Criar como secrets de ambiente no Cloudflare Worker, para Preview e Production:
 
 - `BOOTSTRAP_MASTER_FULL_NAME`
 - `BOOTSTRAP_MASTER_SARAM`
@@ -75,7 +76,7 @@ Criar um **API Token**, nunca uma Global API Key, com escopo limitado a esta con
 
 Permissoes minimas conforme o objetivo:
 
-- Deploy de Pages: `Cloudflare Pages - Edit`.
+- Deploy de Worker: `Workers - Edit`.
 - Criar, aplicar migracoes ou consultar D1 por automacao: `D1 - Read` e `D1 - Write` somente se necessario.
 
 Segredos no GitHub Actions, se esse caminho for adotado:
@@ -90,13 +91,13 @@ Nao criar `GITHUB_TOKEN` manualmente: o GitHub fornece esse token automaticament
 
 1. Criar repositorio privado no GitHub e enviar o codigo, sem segredos.
 2. Criar o D1 de testes no Cloudflare.
-3. Criar o projeto Pages por `Workers & Pages > Create > Pages > Connect to Git`.
+3. Criar o Worker e publicar o primeiro deploy por Wrangler.
 4. Autorizar a aplicacao Cloudflare no GitHub e selecionar o repositorio.
-5. Configurar o build, diretorio de saida e binding `DB`.
+5. Configurar o Worker, Static Assets, o binding `DB` e os secrets de runtime.
 6. Configurar branch de preview e manter `main` sem uso como producao ate aprovacao.
 7. Aplicar migracoes apenas depois de revisar o bootstrap seguro da conta Master.
 8. Fazer o primeiro push para a branch de teste e validar a URL de preview.
 
 ## 7. Decisao pendente antes do primeiro deploy remoto
 
-O seed atual de desenvolvimento local nao pode ser aplicado remotamente porque a conta Master inicial precisa ser criada sem expor senha ou dados pessoais no Git. O proximo ajuste de implementacao deve substituir esse seed por bootstrap temporario configurado por segredo no ambiente Cloudflare.
+O bootstrap do Master usa secrets de runtime. Antes do primeiro deploy, confirme que os cinco secrets `BOOTSTRAP_MASTER_*` existem no Worker.
