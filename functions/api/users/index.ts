@@ -7,7 +7,7 @@ interface CreateUserRequest {
   email?: string; extension?: string; roleCode?: string
 }
 
-const roleCodes = new Set(['ADMIN', 'AUDITOR', 'MANAGER', 'DEPUTY_MANAGER', 'THEMATIC_MANAGER', 'INSPECTOR', 'COLLABORATOR'])
+const roleCodes = new Set(['ADMIN', 'AUDITOR', 'STANDARD'])
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const session = await requireUser(request, env)
@@ -53,4 +53,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
   await appendAuditEvent(env, actor.id, 'user', id, 'CREATE', null, { fullName: body.fullName, username: body.username, roleCode: body.roleCode })
   return json({ id }, { status: 201 })
+}
+
+export async function listUserDirectory(request: Request, env: Env): Promise<Response> {
+  const session = await requireUser(request, env)
+  if (session instanceof Response) return session
+  const result = await env.DB.prepare(`SELECT u.id, u.full_name, u.saram, u.war_name, u.username, u.email, u.extension, u.status, GROUP_CONCAT(ur.role_code) AS roles FROM users u LEFT JOIN user_roles ur ON ur.user_id = u.id WHERE u.status = 'ACTIVE' GROUP BY u.id ORDER BY u.war_name COLLATE NOCASE`).all()
+  return json({ users: result.results.map((row) => ({ id: row.id, fullName: row.full_name, saram: row.saram, warName: row.war_name, username: row.username, email: row.email, extension: row.extension, status: row.status, roles: row.roles ? String(row.roles).split(',') : [] })) })
 }

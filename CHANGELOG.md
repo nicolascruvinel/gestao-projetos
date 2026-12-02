@@ -21,6 +21,7 @@ Todas as alterações relevantes na documentação e, futuramente, no produto de
 - Registrada a implementacao da fundacao da V0 no Worker, mantendo os itens pendentes de teste e aprovacao pelo usuario.
 - Primeiro acesso passa a exigir confirmacao da nova senha antes de concluir a troca obrigatoria.
 - Definidos descricao opcional de projeto e campos iniciais de contratos/acordos: numero, data de assinatura, fiscais, tipo, valor, moeda, objeto e observacoes.
+- Redefinidos os perfis globais para Administrador, Auditor e Padrao; funcoes operacionais passam a ser concedidas por associacao ao projeto, tema ou contrato.
 
 ## 0.1.0 — 2026-11-30
 - Preparada a primeira consolidação documental para transferência ao Codex.

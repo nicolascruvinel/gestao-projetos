@@ -5,11 +5,9 @@
 - Master, perfil temporário para testar o fluxo básico com todas as permissões.
 - Administrador.
 - Auditor.
-- Gerente.
-- Gerente adjunto.
-- Gerente temático.
-- Fiscal.
-- Colaborador.
+- Padrão.
+
+Gerente, gerente adjunto, gerente temático, fiscal e colaborador não são perfis globais. São funções concedidas exclusivamente por associação a projeto, tema ou contrato. Master continua sendo perfil temporário de testes.
 
 Os tipos de perfil devem ser configuráveis/extensíveis, permitindo criar novos tipos no futuro.
 
@@ -19,6 +17,7 @@ Os tipos de perfil devem ser configuráveis/extensíveis, permitindo criar novos
 - Depois de associado, cada projeto terá exatamente um gerente.
 - Pode ter um ou mais gerentes adjuntos.
 - Pode ter um ou mais gerentes temáticos, cada um associado a um tema.
+- O tema é definido na inclusão do gerente temático, é único dentro do projeto e pode ter suplente opcional.
 - Fiscal e colaborador não são obrigatórios no cadastro inicial do projeto; eles podem ser associados à medida que contratos, acordos e necessidades operacionais surgirem.
 - Um usuário pode participar de vários projetos e exercer funções diferentes em cada um.
 - As permissões efetivas do usuário no projeto acumulam as permissões das funções/associações aplicáveis.
@@ -50,6 +49,8 @@ Campos do padrão militar:
 - situação.
 
 O cadastro também possui campos para e-mail e ramal. Não haverá notificações por e-mail inicialmente.
+
+O perfil global inicial será Administrador, Auditor ou Padrão. A edição de usuário permite alterar os dados cadastrais, situação e perfil global. Redefinição de senha permanece pendente de especificação.
 
 ## 4. Atribuições funcionais
 - Quando uma tarefa recorrente for atribuída a uma função e houver mais de um ocupante dessa função, todos os ocupantes aplicáveis poderão ser responsáveis. Exemplo confirmado: dois fiscais podem receber a mesma tarefa.

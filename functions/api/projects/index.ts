@@ -29,10 +29,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!body?.identifier?.trim() || !body.name?.trim()) return error('Informe identificador e nome do projeto.')
 
   if (body.managerUserId) {
-    const manager = await env.DB.prepare(
-      `SELECT u.id FROM users u JOIN user_roles ur ON ur.user_id = u.id WHERE u.id = ? AND ur.role_code = 'MANAGER' AND u.status = 'ACTIVE'`,
-    ).bind(body.managerUserId).first()
-    if (!manager) return error('O gerente selecionado deve possuir perfil Gerente ativo.')
+    const manager = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND status = 'ACTIVE'").bind(body.managerUserId).first()
+    if (!manager) return error('O gerente selecionado precisa ser um usuario ativo.')
   }
 
   const id = createId('prj')

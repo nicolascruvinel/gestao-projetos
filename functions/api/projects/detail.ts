@@ -1,59 +1,9 @@
 import { error, json, readJson } from '../../lib/http'
-import { appendAuditEvent, hasRole, requireUser } from '../../lib/security'
+import { appendAuditEvent, createId, hasRole, requireUser } from '../../lib/security'
 import type { Env, SessionUser } from '../../lib/types'
 
-interface UpdateProjectRequest { name?: string; description?: string | null }
-
-async function canEditProject(env: Env, user: SessionUser, projectId: string): Promise<boolean> {
-  if (hasRole(user, 'MASTER')) return true
-  const membership = await env.DB.prepare(
-    `SELECT 1 FROM project_memberships WHERE project_id = ? AND user_id = ? AND role_code IN ('MANAGER', 'DEPUTY_MANAGER') LIMIT 1`,
-  ).bind(projectId, user.id).first()
-  return Boolean(membership)
-}
-
-export async function getProject(request: Request, env: Env, projectId: string): Promise<Response> {
-  const session = await requireUser(request, env)
-  if (session instanceof Response) return session
-  const user = session as SessionUser
-  const canViewAll = hasRole(user, 'MASTER', 'ADMIN', 'AUDITOR')
-  const project = await env.DB.prepare(
-    `SELECT p.*, u.war_name AS manager_war_name
-     FROM projects p LEFT JOIN users u ON u.id = p.manager_user_id
-     WHERE p.id = ? ${canViewAll ? '' : "AND EXISTS (SELECT 1 FROM project_memberships pm WHERE pm.project_id = p.id AND pm.user_id = ?)"}`,
-  ).bind(projectId, ...(canViewAll ? [] : [user.id])).first<Record<string, unknown>>()
-  if (!project) return error('Projeto nao encontrado.', 404)
-
-  const contracts = await env.DB.prepare(
-    `SELECT c.*, GROUP_CONCAT(u.war_name, ', ') AS inspector_war_names
-     FROM contracts c
-     LEFT JOIN contract_inspectors ci ON ci.contract_id = c.id
-     LEFT JOIN users u ON u.id = ci.user_id
-     WHERE c.project_id = ? GROUP BY c.id ORDER BY c.signed_at DESC, c.number`,
-  ).bind(projectId).all()
-  return json({ project: {
-    id: project.id, identifier: project.identifier, name: project.name, description: project.description,
-    status: project.status, managerUserId: project.manager_user_id, managerWarName: project.manager_war_name,
-    createdAt: project.created_at, closedAt: project.closed_at,
-  }, contracts: contracts.results.map((contract) => ({
-    id: contract.id, number: contract.number, category: contract.category, type: contract.type,
-    signedAt: contract.signed_at, amount: contract.amount, currency: contract.currency, object: contract.object,
-    observations: contract.observations, inspectorWarNames: contract.inspector_war_names ? String(contract.inspector_war_names).split(', ') : [],
-  })) })
-}
-
-export async function updateProject(request: Request, env: Env, projectId: string): Promise<Response> {
-  const session = await requireUser(request, env)
-  if (session instanceof Response) return session
-  const actor = session as SessionUser
-  if (!await canEditProject(env, actor, projectId)) return error('Somente gerente ou gerente adjunto associado pode editar este projeto.', 403)
-  const current = await env.DB.prepare('SELECT id, name, description, status FROM projects WHERE id = ?').bind(projectId).first<Record<string, unknown>>()
-  if (!current) return error('Projeto nao encontrado.', 404)
-  if (current.status === 'CLOSED') return error('Projeto encerrado nao pode ser editado.', 409)
-  const body = await readJson<UpdateProjectRequest>(request)
-  if (!body?.name?.trim()) return error('Informe o nome do projeto.')
-  const next = { name: body.name.trim(), description: body.description?.trim() || null }
-  await env.DB.prepare('UPDATE projects SET name = ?, description = ? WHERE id = ?').bind(next.name, next.description, projectId).run()
-  await appendAuditEvent(env, actor.id, 'project', projectId, 'UPDATE', { name: current.name, description: current.description }, next)
-  return json({ ok: true })
-}
+export async function canEditProject(env: Env, user: SessionUser, projectId: string) { if (hasRole(user, 'MASTER')) return true; return Boolean(await env.DB.prepare("SELECT 1 FROM project_memberships WHERE project_id=? AND user_id=? AND role_code IN ('MANAGER','DEPUTY_MANAGER') LIMIT 1").bind(projectId, user.id).first()) }
+async function active(env: Env, ids: string[]) { if (!ids.length) return true; const marks = ids.map(() => '?').join(','); const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE id IN (' + marks + ") AND status='ACTIVE'").bind(...ids).first<{ n: number }>(); return row?.n === ids.length }
+export async function getProject(request: Request, env: Env, id: string): Promise<Response> { const session = await requireUser(request, env); if (session instanceof Response) return session; const user = session as SessionUser; const all = hasRole(user, 'MASTER', 'ADMIN', 'AUDITOR'); const sql = "SELECT p.*,u.war_name manager_war_name FROM projects p LEFT JOIN users u ON u.id=p.manager_user_id WHERE p.id=?" + (all ? '' : ' AND EXISTS (SELECT 1 FROM project_memberships pm WHERE pm.project_id=p.id AND pm.user_id=?)'); const project = await env.DB.prepare(sql).bind(id, ...(all ? [] : [user.id])).first<Record<string, unknown>>(); if (!project) return error('Projeto nao encontrado.', 404); const contracts = await env.DB.prepare("SELECT c.*,GROUP_CONCAT(u.war_name, ', ') inspector_war_names,GROUP_CONCAT(u.id, ',') inspector_ids FROM contracts c LEFT JOIN contract_inspectors ci ON ci.contract_id=c.id LEFT JOIN users u ON u.id=ci.user_id WHERE c.project_id=? GROUP BY c.id ORDER BY c.signed_at DESC").bind(id).all(); const deputies = await env.DB.prepare("SELECT u.id,u.war_name FROM project_memberships pm JOIN users u ON u.id=pm.user_id WHERE pm.project_id=? AND pm.role_code='DEPUTY_MANAGER' AND pm.scope_type IS NULL ORDER BY u.war_name").bind(id).all(); const themes = await env.DB.prepare('SELECT pt.*,m.war_name manager_war_name,a.war_name alternate_war_name FROM project_themes pt JOIN users m ON m.id=pt.manager_user_id LEFT JOIN users a ON a.id=pt.alternate_user_id WHERE pt.project_id=? ORDER BY pt.name').bind(id).all(); return json({ project: { id: project.id, identifier: project.identifier, name: project.name, description: project.description, status: project.status, managerUserId: project.manager_user_id, managerWarName: project.manager_war_name, createdAt: project.created_at, closedAt: project.closed_at, canEdit: await canEditProject(env, user, id) }, deputies: deputies.results.map((r) => ({ id: r.id, warName: r.war_name })), themes: themes.results.map((r) => ({ id: r.id, name: r.name, managerUserId: r.manager_user_id, managerWarName: r.manager_war_name, alternateUserId: r.alternate_user_id, alternateWarName: r.alternate_war_name })), contracts: contracts.results.map((r) => ({ id: r.id, number: r.number, category: r.category, type: r.type, signedAt: r.signed_at, amount: r.amount, currency: r.currency, object: r.object, observations: r.observations, inspectorWarNames: r.inspector_war_names ? String(r.inspector_war_names).split(', ') : [], inspectorIds: r.inspector_ids ? String(r.inspector_ids).split(',') : [] })) }) }
+export async function updateProject(request: Request, env: Env, id: string): Promise<Response> { const session = await requireUser(request, env); if (session instanceof Response) return session; const actor = session as SessionUser; if (!await canEditProject(env, actor, id)) return error('Sem permissao para editar projeto.', 403); const body = await readJson<{ name?: string; description?: string; managerUserId?: string | null; deputyManagerIds?: string[] }>(request); const current = await env.DB.prepare('SELECT * FROM projects WHERE id=?').bind(id).first<Record<string, unknown>>(); if (!current) return error('Projeto nao encontrado.', 404); if (current.status === 'CLOSED') return error('Projeto encerrado nao pode ser editado.', 409); if (!body?.name?.trim()) return error('Informe o nome do projeto.'); const manager = body.managerUserId || null; const deputies = [...new Set(body.deputyManagerIds ?? [])]; if ((manager && deputies.includes(manager)) || !await active(env, [...(manager ? [manager] : []), ...deputies])) return error('A equipe selecionada e invalida.'); if (manager && await env.DB.prepare('SELECT 1 FROM contracts c JOIN contract_inspectors ci ON ci.contract_id=c.id WHERE c.project_id=? AND ci.user_id=? LIMIT 1').bind(id, manager).first()) return error('O gerente esta cadastrado como fiscal de contrato deste projeto.'); const now = new Date().toISOString(); const next = { name: body.name.trim(), description: body.description?.trim() || null, managerUserId: manager, deputyManagerIds: deputies }; await env.DB.batch([env.DB.prepare('UPDATE projects SET name=?,description=?,manager_user_id=? WHERE id=?').bind(next.name, next.description, manager, id), env.DB.prepare("DELETE FROM project_memberships WHERE project_id=? AND role_code IN ('MANAGER','DEPUTY_MANAGER') AND scope_type IS NULL").bind(id), ...(manager ? [env.DB.prepare("INSERT INTO project_memberships (id,project_id,user_id,role_code,scope_type,scope_id,created_at) VALUES (?,? ,?,'MANAGER',NULL,NULL,?)").bind(createId('mem'), id, manager, now)] : []), ...deputies.map((u) => env.DB.prepare("INSERT INTO project_memberships (id,project_id,user_id,role_code,scope_type,scope_id,created_at) VALUES (?,? ,?,'DEPUTY_MANAGER',NULL,NULL,?)").bind(createId('mem'), id, u, now))]); await appendAuditEvent(env, actor.id, 'project', id, 'UPDATE', current, next); return json({ ok: true }) }
+export async function createTheme(request: Request, env: Env, projectId: string): Promise<Response> { const session = await requireUser(request, env); if (session instanceof Response) return session; const actor = session as SessionUser; if (!await canEditProject(env, actor, projectId)) return error('Sem permissao para associar gerente tematico.', 403); const body = await readJson<{ name?: string; managerUserId?: string; alternateUserId?: string | null }>(request); if (!body?.name?.trim() || !body.managerUserId || body.managerUserId === body.alternateUserId || !await active(env, [body.managerUserId, ...(body.alternateUserId ? [body.alternateUserId] : [])])) return error('Tema ou equipe tematica invalida.'); const id = createId('thm'); const now = new Date().toISOString(); const ids = [body.managerUserId, ...(body.alternateUserId ? [body.alternateUserId] : [])]; try { await env.DB.batch([env.DB.prepare('INSERT INTO project_themes (id,project_id,name,manager_user_id,alternate_user_id,created_at) VALUES (?,?,?,?,?,?)').bind(id, projectId, body.name.trim(), body.managerUserId, body.alternateUserId || null, now), ...ids.map((u) => env.DB.prepare("INSERT INTO project_memberships (id,project_id,user_id,role_code,scope_type,scope_id,created_at) VALUES (?,? ,?,'THEMATIC_MANAGER','THEME',?,?)").bind(createId('mem'), projectId, u, id, now))]) } catch { return error('Esse tema ja existe no projeto.') }; await appendAuditEvent(env, actor.id, 'project_theme', id, 'CREATE', null, { projectId, name: body.name.trim(), managerUserId: body.managerUserId, alternateUserId: body.alternateUserId || null }); return json({ id }, { status: 201 }) }

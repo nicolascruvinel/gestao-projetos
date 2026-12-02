@@ -13,6 +13,8 @@
 - O contexto é gestão de projetos de aquisição.
 - O administrador cria o projeto-base e pode definir a associação inicial do gerente quando ela já existir.
 - Após a criação, a edição operacional do projeto e de seus registros fica restrita ao gerente e ao gerente adjunto associados, conforme as permissões aplicáveis.
+- A edição permite trocar o gerente e adicionar ou remover gerentes adjuntos.
+- A edição permite inserir gerentes temáticos por tema, com suplente opcional.
 - O projeto pode ser criado sem gerente, mas tarefas gerais só podem ser criadas após a associação de um gerente.
 - O sistema não deverá controlar inicialmente o ciclo de vida do produto adquirido.
 - O projeto terá data de criação e data de término real.
@@ -64,6 +66,8 @@ Campos iniciais confirmados:
 - observações.
 
 As moedas iniciais são BRL, USD, EUR, SEK e GBP. A lista poderá ser ampliada em evolução futura. O valor é preservado e apresentado na moeda registrada.
+
+Contrato ou acordo vinculado ao projeto pode ser editado, incluindo identificação, data, tipo, valor, moeda, objeto, observações e fiscais. A alteração dos fiscais atualiza as associações de fiscalização correspondentes.
 
 **Pendente de validação:** vigência, partes, aditivos, encerramento e regras específicas de cada tipo.
 

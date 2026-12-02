@@ -61,6 +61,8 @@ Este arquivo concentra decisões que ainda precisam ser tomadas. Atualizar quand
 - Número de contrato/acordo é preenchido manualmente, único por categoria documental; acordo de offset pode ter o mesmo número de um contrato.
 - O cadastro inicial de contrato/acordo contém número, data de assinatura, fiscais, tipo, valor, moeda, objeto e observações. As moedas iniciais são BRL, USD, EUR, SEK e GBP.
 - Gerente temático visualiza o projeto e edita tarefas de seu tema, que poderão ser criadas ao associar o gerente temático.
+- Perfis globais de usuários são Administrador, Auditor e Padrão; as funções operacionais existem por associação ao projeto, tema ou contrato.
+- Tema de gerente temático é único no projeto e admite suplente opcional.
 
 ## 3. Decisões técnicas em aberto
 - Stack do frontend.
