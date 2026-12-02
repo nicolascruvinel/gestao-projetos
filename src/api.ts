@@ -13,8 +13,14 @@ export interface User {
 }
 
 export interface Project {
-  id: string; identifier: string; name: string; status: string
+  id: string; identifier: string; name: string; description: string | null; status: string
   managerUserId: string | null; managerWarName: string | null; createdAt: string
+}
+
+export interface Contract {
+  id: string; number: string; category: 'CONTRACT' | 'OFFSET_AGREEMENT'; type: 'EXPENSE' | 'REVENUE' | 'OFFSET'
+  signedAt: string; amount: string; currency: 'BRL' | 'USD' | 'EUR' | 'SEK' | 'GBP'
+  object: string | null; observations: string | null; inspectorWarNames: string[]
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -34,4 +40,7 @@ export const api = {
   createUser: (body: object) => request<{ id: string }>('/api/users', { method: 'POST', body: JSON.stringify(body) }),
   projects: () => request<{ projects: Project[] }>('/api/projects'),
   createProject: (body: object) => request<{ id: string }>('/api/projects', { method: 'POST', body: JSON.stringify(body) }),
+  project: (id: string) => request<{ project: Project; contracts: Contract[] }>(`/api/projects/${id}`),
+  updateProject: (id: string, body: object) => request<{ ok: boolean }>(`/api/projects/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  createContract: (projectId: string, body: object) => request<{ id: string }>(`/api/projects/${projectId}/contracts`, { method: 'POST', body: JSON.stringify(body) }),
 }

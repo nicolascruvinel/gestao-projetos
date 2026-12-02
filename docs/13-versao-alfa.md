@@ -36,6 +36,8 @@ Ainda precisam ser definidos antes da implementacao:
 - Bootstrap unico da conta Master por secrets de runtime.
 - Cadastro e consulta de usuarios.
 - Cadastro e consulta de projetos, com gerente inicial opcional.
+- Edição de nome e descrição do projeto por gerente, gerente adjunto ou Master, conforme associação e situação do projeto.
+- Cadastro de contratos e acordos diretamente no projeto, com fiscais, valor e moeda.
 - Banco D1 com migracao de usuarios, perfis, projetos, associacoes, sessoes e auditoria append-only.
 
 Esses itens estao implementados, mas ainda nao estao classificados como testados e aprovados.

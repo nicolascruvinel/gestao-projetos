@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
-import { api, type Project, type SessionUser, type User } from './api'
+import { api, type Contract, type Project, type SessionUser, type User } from './api'
 
-type View = 'dashboard' | 'projects' | 'users'
+type View = 'dashboard' | 'projects' | 'users' | 'project-detail'
 type Theme = 'light' | 'dark'
 
 const roleOptions = [
@@ -26,6 +26,7 @@ export default function App() {
   const [users, setUsers] = useState<User[]>([])
   const [projects, setProjects] = useState<Project[]>([])
   const [view, setView] = useState<View>('dashboard')
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null)
   const [compactNav, setCompactNav] = useState(false)
   const [theme, setTheme] = useState<Theme>('light')
 
@@ -52,7 +53,8 @@ export default function App() {
 
   const renderView = () => {
     if (view === 'dashboard') return <Dashboard projects={projects} users={users} pendingProjects={pendingProjects} onOpenProjects={() => setView('projects')} />
-    if (view === 'projects') return <Projects users={users} projects={projects} canCreate={canManage} onCreated={async () => { const data = await api.projects(); setProjects(data.projects); setNotice('Projeto cadastrado.'); setView('dashboard') }} />
+    if (view === 'projects') return <Projects users={users} projects={projects} canCreate={canManage} onOpen={(projectId) => { setSelectedProjectId(projectId); setView('project-detail') }} onCreated={async () => { const data = await api.projects(); setProjects(data.projects); setNotice('Projeto cadastrado.') }} />
+    if (view === 'project-detail' && selectedProjectId) return <ProjectDetail projectId={selectedProjectId} users={users} canEdit={user.roles.includes('MASTER') || user.roles.includes('MANAGER') || user.roles.includes('DEPUTY_MANAGER')} onBack={() => setView('projects')} onChanged={async () => { const data = await api.projects(); setProjects(data.projects); setNotice('Projeto atualizado.') }} />
     return <Users users={users} canCreate={canManage} onCreated={async () => { const data = await api.users(); setUsers(data.users); setNotice('Usuario cadastrado.'); setView('dashboard') }} />
   }
 
@@ -74,7 +76,7 @@ export default function App() {
     </aside>
     <main className="workspace">
       <header className="workspace-header">
-        <div><p className="eyebrow">AMBIENTE OPERACIONAL</p><h1>{view === 'dashboard' ? 'Visao geral' : view === 'projects' ? 'Projetos' : 'Usuarios'}</h1></div>
+        <div><p className="eyebrow">AMBIENTE OPERACIONAL</p><h1>{view === 'dashboard' ? 'Visao geral' : view === 'project-detail' ? 'Edicao de projeto' : view === 'projects' ? 'Projetos' : 'Usuarios'}</h1></div>
         <div className="identity"><span className="identity-dot" /><div><strong>{user.warName}</strong><small>{user.roles.join(' · ')}</small></div></div>
       </header>
       <Message value={notice} />
@@ -142,14 +144,45 @@ function Users({ users, canCreate, onCreated }: { users: User[]; canCreate: bool
   </section>
 }
 
-function Projects({ users, projects, canCreate, onCreated }: { users: User[]; projects: Project[]; canCreate: boolean; onCreated: () => Promise<void> }) {
+function Projects({ users, projects, canCreate, onOpen, onCreated }: { users: User[]; projects: Project[]; canCreate: boolean; onOpen: (projectId: string) => void; onCreated: () => Promise<void> }) {
+  const [creating, setCreating] = useState(false)
+  return <section className="projects-page"><div className="page-actions"><div><p className="eyebrow">ACOMPANHAMENTO</p><h2>Projetos cadastrados</h2></div>{canCreate && <button onClick={() => setCreating(true)}>Novo projeto</button>}</div>
+    <div className="panel"><div className="section-title"><span>{projects.length} cadastrados</span></div><div className="project-list">{projects.length === 0 ? <p className="empty">Nenhum projeto cadastrado.</p> : projects.map((project) => <article className="project-row" key={project.id}><div><p className="project-code">{project.identifier}</p><h3>{project.name}</h3><span>Gerente: {project.managerWarName ?? 'Nao atribuido'}</span>{project.description && <p className="project-description">{project.description}</p>}</div><div className="project-row-actions"><span className="status">{project.status}</span><button className="secondary-button" onClick={() => onOpen(project.id)}>Editar</button></div></article>)}</div></div>
+    {creating && <ProjectModal users={users} onClose={() => setCreating(false)} onCreated={async () => { await onCreated(); setCreating(false) }} />}
+  </section>
+}
+
+function ProjectModal({ users, onClose, onCreated }: { users: User[]; onClose: () => void; onCreated: () => Promise<void> }) {
   const [identifier, setIdentifier] = useState('')
   const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
   const [managerUserId, setManagerUserId] = useState('')
   const [error, setError] = useState('')
   const managers = users.filter((item) => item.roles.includes('MANAGER'))
-  const submit = async (event: FormEvent) => { event.preventDefault(); setError(''); try { await api.createProject({ identifier, name, managerUserId: managerUserId || null }); setIdentifier(''); setName(''); setManagerUserId(''); await onCreated() } catch (cause) { setError((cause as Error).message) } }
-  return <section className="content-grid"><div className="panel wide"><div className="section-title"><div><p className="eyebrow">ACOMPANHAMENTO</p><h2>Projetos</h2></div><span>{projects.length} cadastrados</span></div><div className="project-list">{projects.length === 0 ? <p className="empty">Nenhum projeto cadastrado.</p> : projects.map((project) => <article className="project-row" key={project.id}><div><p className="project-code">{project.identifier}</p><h3>{project.name}</h3><span>Gerente: {project.managerWarName ?? 'Nao atribuido'}</span></div><span className="status">{project.status}</span></article>)}</div></div>
-    {canCreate && <form className="panel form-panel" onSubmit={submit}><div className="section-title"><div><p className="eyebrow">NOVO REGISTRO</p><h2>Projeto</h2></div></div><label>Identificador<input required value={identifier} onChange={(event) => setIdentifier(event.target.value)} /></label><label>Nome<input required value={name} onChange={(event) => setName(event.target.value)} /></label><label>Gerente inicial<select value={managerUserId} onChange={(event) => setManagerUserId(event.target.value)}><option value="">Sem gerente por enquanto</option>{managers.map((manager) => <option key={manager.id} value={manager.id}>{manager.warName}</option>)}</select></label><p className="helper">Tarefas gerais so poderao ser criadas quando houver gerente associado.</p><Message value={error} /><button type="submit">Cadastrar projeto</button></form>}
-  </section>
+  const submit = async (event: FormEvent) => { event.preventDefault(); setError(''); try { await api.createProject({ identifier, name, description, managerUserId: managerUserId || null }); await onCreated() } catch (cause) { setError((cause as Error).message) } }
+  return <div className="modal-backdrop" role="presentation"><form className="modal-panel" onSubmit={submit} aria-label="Novo projeto"><div className="modal-heading"><div><p className="eyebrow">NOVO REGISTRO</p><h2>Novo projeto</h2></div><button type="button" className="icon-button" onClick={onClose} aria-label="Fechar">X</button></div><label>Identificador<input required value={identifier} onChange={(event) => setIdentifier(event.target.value)} /></label><label>Nome<input required value={name} onChange={(event) => setName(event.target.value)} /></label><label>Descricao <span className="field-optional">Opcional</span><textarea value={description} onChange={(event) => setDescription(event.target.value)} /></label><label>Gerente inicial<select value={managerUserId} onChange={(event) => setManagerUserId(event.target.value)}><option value="">Sem gerente por enquanto</option>{managers.map((manager) => <option key={manager.id} value={manager.id}>{manager.warName}</option>)}</select></label><p className="helper">Tarefas gerais so poderao ser criadas quando houver gerente associado.</p><Message value={error} /><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancelar</button><button type="submit">Cadastrar projeto</button></div></form></div>
+}
+
+function ProjectDetail({ projectId, users, canEdit, onBack, onChanged }: { projectId: string; users: User[]; canEdit: boolean; onBack: () => void; onChanged: () => Promise<void> }) {
+  const [project, setProject] = useState<Project | null>(null)
+  const [contracts, setContracts] = useState<Contract[]>([])
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [error, setError] = useState('')
+  const [showContract, setShowContract] = useState(false)
+  const load = async () => { const data = await api.project(projectId); setProject(data.project); setContracts(data.contracts); setName(data.project.name); setDescription(data.project.description ?? '') }
+  useEffect(() => { load().catch((cause: Error) => setError(cause.message)) }, [projectId])
+  const submit = async (event: FormEvent) => { event.preventDefault(); setError(''); try { await api.updateProject(projectId, { name, description }); await load(); await onChanged() } catch (cause) { setError((cause as Error).message) } }
+  if (!project) return <section className="projects-page"><button className="secondary-button" onClick={onBack}>Voltar</button><p className="empty">Carregando projeto...</p><Message value={error} /></section>
+  return <section className="project-detail"><div className="page-actions"><div><button className="back-button" onClick={onBack}>Voltar a projetos</button><p className="eyebrow">{project.identifier}</p><h2>{project.name}</h2></div><span className="status">{project.status}</span></div><form className="panel detail-form" onSubmit={submit}><div className="section-title"><div><p className="eyebrow">DADOS DO PROJETO</p><h2>Informacoes basicas</h2></div></div><div className="form-grid"><label>Identificador<input value={project.identifier} disabled /></label><label>Gerente<input value={project.managerWarName ?? 'Nao atribuido'} disabled /></label><label className="full-field">Nome<input required disabled={!canEdit || project.status === 'CLOSED'} value={name} onChange={(event) => setName(event.target.value)} /></label><label className="full-field">Descricao <span className="field-optional">Opcional</span><textarea disabled={!canEdit || project.status === 'CLOSED'} value={description} onChange={(event) => setDescription(event.target.value)} /></label></div><Message value={error} />{canEdit && project.status !== 'CLOSED' && <button type="submit">Salvar alteracoes</button>}</form><section className="panel contracts-panel"><div className="section-title"><div><p className="eyebrow">INSTRUMENTOS VINCULADOS</p><h2>Contratos e acordos</h2></div>{canEdit && project.status !== 'CLOSED' && <button onClick={() => setShowContract(true)}>Adicionar</button>}</div>{contracts.length === 0 ? <p className="empty">Nenhum contrato ou acordo cadastrado neste projeto.</p> : <div className="contract-list">{contracts.map((contract) => <article className="contract-row" key={contract.id}><div><p className="project-code">{contract.category === 'OFFSET_AGREEMENT' ? 'ACORDO DE OFFSET' : contract.type === 'EXPENSE' ? 'CONTRATO DE DESPESA' : 'CONTRATO DE RECEITA'}</p><h3>{contract.number}</h3><span>{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: contract.currency }).format(Number(contract.amount))}</span>{contract.object && <p className="project-description">{contract.object}</p>}</div><div className="contract-meta"><span>Assinado em {new Date(`${contract.signedAt}T00:00:00`).toLocaleDateString('pt-BR')}</span><span>Fiscal(is): {contract.inspectorWarNames.join(', ')}</span></div></article>)}</div>}</section>{showContract && <ContractModal projectId={projectId} users={users} managerUserId={project.managerUserId} onClose={() => setShowContract(false)} onCreated={async () => { await load(); await onChanged(); setShowContract(false) }} />}</section>
+}
+
+function ContractModal({ projectId, users, managerUserId, onClose, onCreated }: { projectId: string; users: User[]; managerUserId: string | null; onClose: () => void; onCreated: () => Promise<void> }) {
+  const [form, setForm] = useState({ number: '', type: 'EXPENSE', signedAt: '', amount: '', currency: 'BRL', object: '', observations: '' })
+  const [inspectorIds, setInspectorIds] = useState<string[]>([])
+  const [error, setError] = useState('')
+  const inspectors = users.filter((item) => item.status === 'ACTIVE' && item.id !== managerUserId)
+  const toggleInspector = (id: string) => setInspectorIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
+  const submit = async (event: FormEvent) => { event.preventDefault(); setError(''); try { await api.createContract(projectId, { ...form, inspectorIds }); await onCreated() } catch (cause) { setError((cause as Error).message) } }
+  return <div className="modal-backdrop" role="presentation"><form className="modal-panel large-modal" onSubmit={submit} aria-label="Novo contrato ou acordo"><div className="modal-heading"><div><p className="eyebrow">INSTRUMENTO VINCULADO</p><h2>Novo contrato ou acordo</h2></div><button type="button" className="icon-button" onClick={onClose} aria-label="Fechar">X</button></div><div className="form-grid"><label>Numero<input required value={form.number} onChange={(event) => setForm({ ...form, number: event.target.value })} /></label><label>Tipo<select value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })}><option value="EXPENSE">Contrato de despesa</option><option value="REVENUE">Contrato de receita</option><option value="OFFSET">Acordo de offset</option></select></label><label>Data de assinatura<input required type="date" value={form.signedAt} onChange={(event) => setForm({ ...form, signedAt: event.target.value })} /></label><label>Valor<input required inputMode="decimal" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} /></label><label>Moeda<select value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value })}>{['BRL', 'USD', 'EUR', 'SEK', 'GBP'].map((currency) => <option key={currency}>{currency}</option>)}</select></label><label className="full-field">Objeto<textarea value={form.object} onChange={(event) => setForm({ ...form, object: event.target.value })} /></label><label className="full-field">Observacoes<textarea value={form.observations} onChange={(event) => setForm({ ...form, observations: event.target.value })} /></label></div><fieldset><legend>Fiscais</legend><div className="checkbox-grid">{inspectors.map((inspector) => <label key={inspector.id} className="check-label"><input type="checkbox" checked={inspectorIds.includes(inspector.id)} onChange={() => toggleInspector(inspector.id)} />{inspector.warName}</label>)}</div></fieldset><Message value={error} /><div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancelar</button><button type="submit">Cadastrar instrumento</button></div></form></div>
 }

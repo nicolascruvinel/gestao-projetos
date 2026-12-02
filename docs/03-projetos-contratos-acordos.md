@@ -24,6 +24,7 @@
 - O projeto terá nome e identificador único.
 - O identificador será o prefixo do código amigável de suas tarefas.
 - O identificador do projeto é preenchido manualmente e validado para garantir unicidade.
+- A descrição do projeto é opcional.
 
 **Pendente de validação:**
 - Campos de classificação, descrição, situação e datas planejadas.
@@ -51,7 +52,20 @@ Tipos:
 
 No cadastro de contrato, deve ser selecionado ao menos um usuário cadastrado para exercer a função de fiscal. O gerente não pode ser selecionado como fiscal do mesmo contrato; o gerente adjunto pode acumular essa função. Um contrato pode ter vários fiscais.
 
-**Pendente de validação:** campos cadastrais, identificação, vigência, valores, partes, aditivos, encerramento, responsáveis e regras específicas de cada tipo.
+**Confirmado:** contratos e acordos são cadastrados diretamente no projeto, sem cadastro prévio desvinculado. O número é informado manualmente e é único por categoria: contratos de despesa e receita compartilham a categoria Contrato, enquanto acordo de offset pode ter o mesmo número de um contrato.
+
+Campos iniciais confirmados:
+- número;
+- data de assinatura;
+- um ou mais fiscais;
+- tipo: contrato de despesa, contrato de receita ou acordo de offset;
+- valor e moeda;
+- objeto;
+- observações.
+
+As moedas iniciais são BRL, USD, EUR, SEK e GBP. A lista poderá ser ampliada em evolução futura. O valor é preservado e apresentado na moeda registrada.
+
+**Pendente de validação:** vigência, partes, aditivos, encerramento e regras específicas de cada tipo.
 
 ## 5. Modelos de tarefas recorrentes
 Contratos de despesa e acordos de offset terão modelos específicos de tarefas recorrentes, cadastrados pelo administrador no próprio contrato/acordo modelo. A especificação detalhada está em `06-tarefas-recorrentes.md`.

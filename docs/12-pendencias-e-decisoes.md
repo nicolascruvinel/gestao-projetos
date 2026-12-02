@@ -56,6 +56,10 @@ Este arquivo concentra decisões que ainda precisam ser tomadas. Atualizar quand
 - Usuário possui nome completo, SARAM, nome de guerra, login, senha, situação, e-mail e ramal; e-mail não será usado para notificações inicialmente.
 - Identificador do projeto é preenchido manualmente e validado como único.
 - Contrato exige ao menos um fiscal, pode ter vários fiscais e não permite que o gerente do mesmo projeto seja selecionado como fiscal; gerente adjunto pode acumular essa função.
+- Descrição de projeto é opcional.
+- Contratos e acordos são cadastrados diretamente no projeto; não haverá registros disponíveis sem projeto na alfa.
+- Número de contrato/acordo é preenchido manualmente, único por categoria documental; acordo de offset pode ter o mesmo número de um contrato.
+- O cadastro inicial de contrato/acordo contém número, data de assinatura, fiscais, tipo, valor, moeda, objeto e observações. As moedas iniciais são BRL, USD, EUR, SEK e GBP.
 - Gerente temático visualiza o projeto e edita tarefas de seu tema, que poderão ser criadas ao associar o gerente temático.
 
 ## 3. Decisões técnicas em aberto
@@ -74,7 +78,7 @@ Este arquivo concentra decisões que ainda precisam ser tomadas. Atualizar quand
 ### Prioridade A — necessárias para fechar a fundação
 1. Identificação do projeto: código, nome e campos obrigatórios.
 2. Campos e regras do cadastro de projeto.
-3. Cadastro e campos dos contratos de despesa, receita e acordos de offset.
+3. Regras complementares dos contratos de despesa, receita e acordos de offset.
 4. Estrutura dos WPs.
 5. Campos e regras dos WPs e etapas.
 7. Matriz detalhada de permissões.
